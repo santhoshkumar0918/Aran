@@ -24,7 +24,7 @@ export const LOW_CONFIDENCE_THRESHOLD = 0.8;
 /** Commercial claim-recovery benchmark: 20% + 18% GST = 23.6% (2360 bps). */
 export const RECOVERY_PLATFORM_FEE_BPS = 2360;
 
-interface IrdaiRuleItem {
+export interface IrdaiRuleItem {
   id: string;
   listType: Exclude<IrdaiListType, "NPPA_CAP">;
   canonicalName: string;
@@ -34,7 +34,7 @@ interface IrdaiRuleItem {
   conditionalNote?: string;
 }
 
-interface NppaRuleItem {
+export interface NppaRuleItem {
   id: string;
   canonicalName: string;
   category: string;
@@ -46,8 +46,36 @@ interface NppaRuleItem {
   legalBasis: string;
 }
 
-const IRDAI_RULES: readonly IrdaiRuleItem[] = irdaiPack.items as IrdaiRuleItem[];
-const NPPA_RULES: readonly NppaRuleItem[] = nppaPack.items as NppaRuleItem[];
+export const IRDAI_RULES: readonly IrdaiRuleItem[] = irdaiPack.items as IrdaiRuleItem[];
+export const NPPA_RULES: readonly NppaRuleItem[] = nppaPack.items as NppaRuleItem[];
+
+/**
+ * Produces a compact summary of IRDAI Annexure I (Lists I–IV) for Sarvam Prism
+ * single-state batching so ambiguous/unmatched hospital line items are classified
+ * against exact statutory categories.
+ */
+export function getCondensedIrdaiRulesForPrism(options: {
+  consumablesAddon?: boolean;
+} = {}): string {
+  const consumablesAddon = Boolean(options.consumablesAddon);
+  const byList = {
+    LIST_II: IRDAI_RULES.filter((r) => r.listType === "LIST_II").map((r) => r.canonicalName),
+    LIST_III: IRDAI_RULES.filter((r) => r.listType === "LIST_III").map((r) => r.canonicalName),
+    LIST_IV: IRDAI_RULES.filter((r) => r.listType === "LIST_IV").map((r) => r.canonicalName),
+    LIST_I: IRDAI_RULES.filter((r) => r.listType === "LIST_I").map((r) => r.canonicalName),
+  };
+
+  return [
+    `IRDAI Circular ${irdaiPack.circularRef}:`,
+    `DISPUTABLE_SUBSUMED_LIST_II (Subsumed into Room Charges — hospitals cannot unbundle): ${byList.LIST_II.join("; ")}.`,
+    `DISPUTABLE_SUBSUMED_LIST_III (Subsumed into Procedure/Surgery Charges — hospitals cannot unbundle): ${byList.LIST_III.join("; ")}.`,
+    `DISPUTABLE_SUBSUMED_LIST_IV (Subsumed into Costs of Treatment — hospitals cannot unbundle): ${byList.LIST_IV.join("; ")}.`,
+    `NON_PAYABLE_LIST_I (Optional personal/non-medical items): ${byList.LIST_I.join("; ")}.`,
+    consumablesAddon
+      ? "POLICY_CONTEXT: Consumables Add-on rider IS ACTIVE (consumablesAddon=true). List I consumables/non-medical items disallowed by TPA may also be disputable."
+      : "POLICY_CONTEXT: Base indemnity policy WITHOUT Consumables Add-on (consumablesAddon=false). List I personal/comfort items are excluded (NOT disputable); only Lists II-IV subsumed items or wrongly disallowed clinical/procedure consumables are disputable.",
+  ].join("\n");
+}
 
 const ABBREVIATION_MAP: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bdispos\.?\b/g, "disposable"],
