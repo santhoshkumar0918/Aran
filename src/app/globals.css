@@ -1,35 +1,37 @@
 @import "tailwindcss";
 
 :root {
-  /* 60% Cool Steel Grey (PRD Section 4) */
+  /* 60% Cool Steel Grey & Crisp Paper */
   --bg-canvas: #E6EBF0;
   --bg-card: #F6F8FA;
   --bg-paper: #FFFFFF;
   --border-hairline: #C9D3DE;
+  --border-subtle: #DCE3EB;
 
-  /* 30% Deep Slate Ink (provisional — Section 4 truncated at "30") */
-  --ink-primary: #0F1E2E;
+  /* 30% Midnight Charcoal & Slate Inks */
+  --ink-primary: #11161D;
   --ink-secondary: #334659;
   --ink-muted: #5B6F82;
+  --bg-telemetry: #11161D;
+  --bg-telemetry-elevated: #1A222D;
 
-  /* 10% Statutory Signal Accents (provisional) */
-  --accent-primary: #0E6BA8;
-  --accent-primary-hover: #0B5789;
-  --accent-primary-soft: #EBF5FC;
+  /* 10% Vibrant Coral Orange (High-signal actions, flags, badges) */
+  --accent-coral: #FF5A36;
+  --accent-coral-hover: #E54826;
+  --accent-coral-soft: #FFF1ED;
+  --accent-coral-border: #FFC7B8;
 
-  --accent-dispute: #991B1B;
-  --accent-dispute-bg: #FEF2F2;
-  --accent-dispute-border: #FECACA;
+  /* Restrained Semantic Accents */
+  --accent-safe: #17663A;
+  --accent-safe-bg: #EFFAF3;
+  --accent-safe-border: #BCE3CA;
 
-  --accent-review: #92400E;
-  --accent-review-bg: #FFFBEB;
-  --accent-review-border: #FDE68A;
+  --accent-neutral-bg: #EDF1F5;
+}
 
-  --accent-safe: #166534;
-  --accent-safe-bg: #F0FDF4;
-  --accent-safe-border: #BBF7D0;
-
-  --accent-neutral-bg: #EEF2F6;
+@theme inline {
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -41,8 +43,38 @@ body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Swiss-editorial flat structural utilities */
+.swiss-paper {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+}
+
+.swiss-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-hairline);
+}
+
+.swiss-hairline-b {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.swiss-hairline-t {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.swiss-hairline-r {
+  border-right: 1px solid var(--border-hairline);
+}
+
+/* Restrained high-contrast focus treatment */
+.swiss-focus:focus-visible {
+  outline: 2px solid var(--accent-coral);
+  outline-offset: 2px;
 }
