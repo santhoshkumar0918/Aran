@@ -1,0 +1,140 @@
+{
+  "hospitalName": "Sri Meenakshi Cardiac Institute, Chennai (Demo Sample)",
+  "patientName": "R. Subramanian (Illustrative)",
+  "policyNumber": "STAR-HL-2026-049218",
+  "tpaName": "Medi Assist Insurance TPA",
+  "claimNumber": "MA-2026-CHN-88412",
+  "billNumber": "SMCI/IP/2026/11482",
+  "admissionDate": "2026-12-18",
+  "dischargeDate": "2026-12-21",
+  "statedTotalPaise": 16842000,
+  "statedDisallowedPaise": 2185000,
+  "statedApprovedPaise": 14657000,
+  "language": "en-IN",
+  "extractionMode": "sample",
+  "filename": "demo-cardiac-angioplasty-bill.pdf",
+  "pageCount": 3,
+  "lineItems": [
+    {
+      "id": "li-01",
+      "description": "Cath Lab PTCA Angioplasty Procedure Package",
+      "category": "Procedure",
+      "quantity": 1,
+      "unitPricePaise": 7800000,
+      "billedAmountPaise": 7800000,
+      "disallowedAmountPaise": 0,
+      "confidence": 0.99,
+      "source": { "pageNum": 1, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.24, 0.92, 0.28] }
+    },
+    {
+      "id": "li-02",
+      "description": "Drug-Eluting Stent (DES) Xience Sierra 3.0x18mm",
+      "category": "Implant",
+      "quantity": 1,
+      "unitPricePaise": 5250000,
+      "billedAmountPaise": 5250000,
+      "disallowedAmountPaise": 0,
+      "confidence": 0.97,
+      "source": { "pageNum": 1, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.31, 0.92, 0.35] }
+    },
+    {
+      "id": "li-03",
+      "description": "ICU Room & Monitoring Charges (2 Days)",
+      "category": "Room",
+      "quantity": 2,
+      "unitPricePaise": 950000,
+      "billedAmountPaise": 1900000,
+      "disallowedAmountPaise": 0,
+      "confidence": 0.98,
+      "source": { "pageNum": 1, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.38, 0.92, 0.42] }
+    },
+    {
+      "id": "li-04",
+      "description": "Admission / IP Registration Charges",
+      "category": "Administration",
+      "quantity": 1,
+      "unitPricePaise": 150000,
+      "billedAmountPaise": 150000,
+      "disallowedAmountPaise": 150000,
+      "confidence": 0.96,
+      "source": { "pageNum": 2, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.18, 0.92, 0.22] }
+    },
+    {
+      "id": "li-05",
+      "description": "Disposable Nitrile Gloves (Pairs)",
+      "category": "Consumables",
+      "quantity": 20,
+      "unitPricePaise": 12000,
+      "billedAmountPaise": 280000,
+      "disallowedAmountPaise": 280000,
+      "confidence": 0.94,
+      "source": { "pageNum": 2, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.24, 0.92, 0.28] }
+    },
+    {
+      "id": "li-06",
+      "description": "ECG Electrodes (Adult Monitoring)",
+      "category": "Consumables",
+      "quantity": 12,
+      "unitPricePaise": 15000,
+      "billedAmountPaise": 180000,
+      "disallowedAmountPaise": 180000,
+      "confidence": 0.95,
+      "source": { "pageNum": 2, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.30, 0.92, 0.34] }
+    },
+    {
+      "id": "li-07",
+      "description": "Sterillium Scrub Solution & Alcohol Swabs",
+      "category": "Consumables",
+      "quantity": 1,
+      "unitPricePaise": 165000,
+      "billedAmountPaise": 165000,
+      "disallowedAmountPaise": 165000,
+      "confidence": 0.91,
+      "source": { "pageNum": 2, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.36, 0.92, 0.40] }
+    },
+    {
+      "id": "li-08",
+      "description": "Surgical Gauze Swab & Micropore Tape",
+      "category": "Consumables",
+      "quantity": 1,
+      "unitPricePaise": 210000,
+      "billedAmountPaise": 210000,
+      "disallowedAmountPaise": 210000,
+      "confidence": 0.74,
+      "source": { "pageNum": 2, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.42, 0.92, 0.46] }
+    },
+    {
+      "id": "li-09",
+      "description": "OT Recovery Kit (Unitemized)",
+      "category": "Consumables",
+      "quantity": 1,
+      "unitPricePaise": 420000,
+      "billedAmountPaise": 420000,
+      "disallowedAmountPaise": 420000,
+      "confidence": 0.89,
+      "source": { "pageNum": 3, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.20, 0.92, 0.24] }
+    },
+    {
+      "id": "li-10",
+      "description": "Attendant Food & Mineral Water Bottles",
+      "category": "Non-Medical",
+      "quantity": 1,
+      "unitPricePaise": 95000,
+      "billedAmountPaise": 95000,
+      "disallowedAmountPaise": 95000,
+      "confidence": 0.96,
+      "source": { "pageNum": 3, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.26, 0.92, 0.30] }
+    },
+    {
+      "id": "li-11",
+      "description": "Cardiac Catheterization Balloon & Guide Wire Misc Pack",
+      "category": "Consumables",
+      "quantity": 1,
+      "unitPricePaise": 392000,
+      "billedAmountPaise": 392000,
+      "disallowedAmountPaise": 685000,
+      "confidence": 0.86,
+      "source": { "pageNum": 3, "filename": "demo-cardiac-angioplasty-bill.pdf", "bboxNorm": [0.06, 0.32, 0.92, 0.36] }
+    }
+  ]
+}

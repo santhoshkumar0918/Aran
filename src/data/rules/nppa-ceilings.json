@@ -1,0 +1,149 @@
+{
+  "version": "2026-04-01.v1",
+  "sourceTitle": "NPPA Statutory Ceiling Prices under DPCO 2013",
+  "items": [
+    {
+      "id": "NPPA-STENT-DES",
+      "canonicalName": "Drug-Eluting Coronary Stent (DES)",
+      "category": "coronary_stent",
+      "keywords": ["drug eluting stent", "des stent", "coronary stent des", "xience", "resolute onyx", "synergy des", "ultimaster", "cardiac des", "eluting stent"],
+      "ceilingExclGstPaise": 3918600,
+      "gstRateBps": 500,
+      "unitLabel": "stent",
+      "orderRef": "NPPA Order S.O. 1587(E), effective 1 April 2026",
+      "legalBasis": "Drugs (Prices Control) Order 2013 / Essential Commodities Act, 1955"
+    },
+    {
+      "id": "NPPA-STENT-BMS",
+      "canonicalName": "Bare Metal Coronary Stent (BMS)",
+      "category": "coronary_stent",
+      "keywords": ["bare metal stent", "bms stent", "coronary stent bms"],
+      "ceilingExclGstPaise": 1076200,
+      "gstRateBps": 500,
+      "unitLabel": "stent",
+      "orderRef": "NPPA Order S.O. 1587(E), effective 1 April 2026",
+      "legalBasis": "Drugs (Prices Control) Order 2013 / Essential Commodities Act, 1955"
+    },
+    {
+      "id": "NPPA-KNEE-REV-FEM",
+      "canonicalName": "Revision Knee Femoral Component (Any Material)",
+      "category": "orthopaedic_knee",
+      "keywords": ["revision femoral", "revision knee femoral"],
+      "ceilingExclGstPaise": 8354687,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-REV-TIB",
+      "canonicalName": "Revision Knee Tibial Component (Any Material)",
+      "category": "orthopaedic_knee",
+      "keywords": ["revision tibial", "revision knee tibial"],
+      "ceilingExclGstPaise": 4155382,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-FEM-TI",
+      "canonicalName": "Primary Knee Femoral (Titanium / OxZr Coated)",
+      "category": "orthopaedic_knee",
+      "keywords": ["femoral component titanium", "femoral oxzr", "oxidized zirconium femoral", "oxinium femoral"],
+      "ceilingExclGstPaise": 5156294,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-FEM-HIFLEX",
+      "canonicalName": "Primary Knee Femoral (Hi-Flex)",
+      "category": "orthopaedic_knee",
+      "keywords": ["femoral component hi flex", "hi-flex femoral", "hiflex femoral"],
+      "ceilingExclGstPaise": 3441966,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-FEM-COCR",
+      "canonicalName": "Primary Knee Femoral (Cobalt Chromium)",
+      "category": "orthopaedic_knee",
+      "keywords": ["femoral component cocr", "cobalt chromium femoral", "femoral component primary", "knee femoral component"],
+      "ceilingExclGstPaise": 3206379,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-TIB-TI",
+      "canonicalName": "Primary Knee Tibial Tray (Titanium / OxZr Coated)",
+      "category": "orthopaedic_knee",
+      "keywords": ["tibial tray titanium", "tibial component titanium", "tibial oxzr", "oxinium tibial"],
+      "ceilingExclGstPaise": 3231668,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-TIB-COCR",
+      "canonicalName": "Primary Knee Tibial Tray (Cobalt Chromium)",
+      "category": "orthopaedic_knee",
+      "keywords": ["tibial tray cocr", "cobalt chromium tibial", "tibial component primary", "knee tibial tray"],
+      "ceilingExclGstPaise": 2261369,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-TIB-COMBO-MET",
+      "canonicalName": "Primary Knee Combined Tibial Tray + Insert (Metallic + Poly)",
+      "category": "orthopaedic_knee",
+      "keywords": ["combined tibial tray metallic", "tibial tray and insert metallic"],
+      "ceilingExclGstPaise": 3533273,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-TIB-COMBO-POLY",
+      "canonicalName": "Primary Knee Combined Tibial Tray + Insert (All-Polyethylene)",
+      "category": "orthopaedic_knee",
+      "keywords": ["combined tibial tray poly", "all poly tibial"],
+      "ceilingExclGstPaise": 1724976,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-INSERT",
+      "canonicalName": "Primary Knee Articulating Surface / Insert",
+      "category": "orthopaedic_knee",
+      "keywords": ["articulating surface insert", "tibial insert", "polyethylene insert", "knee insert"],
+      "ceilingExclGstPaise": 1271105,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    },
+    {
+      "id": "NPPA-KNEE-PRI-PATELLA",
+      "canonicalName": "Primary Knee Patella Component",
+      "category": "orthopaedic_knee",
+      "keywords": ["patella component", "knee patella", "patellar button"],
+      "ceilingExclGstPaise": 544379,
+      "gstRateBps": 500,
+      "unitLabel": "unit",
+      "orderRef": "NPPA 139th Authority Meeting (14 Nov 2025, notified 17 Nov 2025)",
+      "legalBasis": "DPCO 2013"
+    }
+  ]
+}

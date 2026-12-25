@@ -1,0 +1,320 @@
+{
+  "version": "2019-09-27.v1",
+  "sourceTitle": "IRDAI Guidelines on Standardization in Health Insurance — Annexure I (Lists I–IV)",
+  "circularRef": "IRDAI/HLT/REG/CIR/176/09/2019 (w.e.f. 01 Oct 2020), modifying IRDA/HLT/REG/CIR/146/07/2016",
+  "items": [
+    {
+      "id": "IRDAI-L2-001",
+      "listType": "LIST_II",
+      "canonicalName": "Disposable Gloves",
+      "keywords": ["examination gloves", "nitrile gloves", "latex gloves", "surgical gloves", "disposable gloves", "gloves pair", "gloves"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II; network hospitals cannot unbundle and bill separately.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-002",
+      "listType": "LIST_II",
+      "canonicalName": "Face Mask / N95 / Surgical Mask",
+      "keywords": ["surgical mask", "face mask", "disposable mask", "3 ply mask", "n95 mask", "mask"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II (note: oxygen mask is separately listed under List II as well).",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-003",
+      "listType": "LIST_II",
+      "canonicalName": "Oxygen Mask",
+      "keywords": ["oxygen mask", "o2 mask", "non rebreather mask", "venturi mask"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-004",
+      "listType": "LIST_II",
+      "canonicalName": "Hand Wash / Sanitizer",
+      "keywords": ["hand wash", "handwash", "hand rub", "hand sanitizer", "sanitiser"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-005",
+      "listType": "LIST_II",
+      "canonicalName": "Shoe Cover / Disposable Caps",
+      "keywords": ["shoe cover", "disposable cap", "ot cap", "surgeon cap", "bouffant cap", "head cap"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-006",
+      "listType": "LIST_II",
+      "canonicalName": "ECG Electrodes",
+      "keywords": ["ecg electrode", "ecg electrodes", "cardiac electrode", "monitoring electrode"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-007",
+      "listType": "LIST_II",
+      "canonicalName": "Nebulisation Kit",
+      "keywords": ["nebulisation kit", "nebulization kit", "nebulizer mask"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II (unless prescribed standalone device under List I).",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-008",
+      "listType": "LIST_II",
+      "canonicalName": "Unitemized Kit (Delivery / Ortho / Recovery Kit)",
+      "keywords": ["delivery kit", "ortho kit", "orthokit", "recovery kit", "admission kit", "welcome kit", "patient kit"],
+      "explanation": "Any kit billed with no itemised details is subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-009",
+      "listType": "LIST_II",
+      "canonicalName": "Kidney Tray / Ounce Glass / Urine Jug / Urometer",
+      "keywords": ["kidney tray", "ounce glass", "urometer", "urine jug", "pan can", "bed pan"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-010",
+      "listType": "LIST_II",
+      "canonicalName": "Trolley Cover / Bed Sheet / Linen",
+      "keywords": ["trolley cover", "trolly cover", "disposable bed sheet", "underpad", "mackintosh sheet"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-011",
+      "listType": "LIST_II",
+      "canonicalName": "Private / Special Nursing Charges",
+      "keywords": ["special nursing", "private nurse", "private nursing"],
+      "explanation": "Subsumed into Room Charges under IRDAI List II.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-012",
+      "listType": "LIST_II",
+      "canonicalName": "Creams, Powders & Lotions (Toiletries)",
+      "keywords": ["toiletries", "body lotion", "talcum powder", "moisturizer", "creams powders lotions"],
+      "explanation": "Toiletries are subsumed under Room Charges (only prescribed medical pharmaceuticals are separately payable).",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II"
+    },
+    {
+      "id": "IRDAI-L2-013",
+      "listType": "LIST_II",
+      "canonicalName": "Nimbus / Water / Air Bed Charges",
+      "keywords": ["nimbus bed", "air bed", "water bed", "anti bedsore mattress"],
+      "explanation": "Subsumed into Room Charges under List II (check policy/clinical exception: ICU stay > 3 days or paraplegia/quadriplegia).",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List II",
+      "conditionalNote": "May be payable for ICU stays exceeding 3 days or paraplegia/quadriplegia per older insurer schedules."
+    },
+    {
+      "id": "IRDAI-L3-001",
+      "listType": "LIST_III",
+      "canonicalName": "Hair Removal Cream / Disposable Razor",
+      "keywords": ["hair removal cream", "disposable razor", "razor charges", "pre op shave", "site preparation razor"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-002",
+      "listType": "LIST_III",
+      "canonicalName": "Gauze / Soft Gauze / Cotton / Cotton Bandage",
+      "keywords": ["cotton bandage", "gause soft", "soft gauze", "gauze swab", "surgical gauze", "gauze pad", "absorbent cotton", "gauze", "cotton roll", "cotton"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-003",
+      "listType": "LIST_III",
+      "canonicalName": "Surgical Tape / Micropore / Dynaplast",
+      "keywords": ["surgical tape", "micropore tape", "micropore", "adhesive tape", "dynaplast", "leukoplast"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-004",
+      "listType": "LIST_III",
+      "canonicalName": "Surgical Blades / Harmonic Scalpel / Shaver / Drill",
+      "keywords": ["surgical blade", "scalpel blade", "harmonic scalpel", "surgical shaver", "surgical drill", "cautery blade"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-005",
+      "listType": "LIST_III",
+      "canonicalName": "Ward & Theatre Booking Charges",
+      "keywords": ["theatre booking", "ot booking", "ward booking", "operation theatre booking"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-006",
+      "listType": "LIST_III",
+      "canonicalName": "Microscope Cover / Camera Cover / Eye Drape",
+      "keywords": ["microscope cover", "camera cover", "eye drape", "eye pad", "eye shield", "eye kit", "video cover"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-007",
+      "listType": "LIST_III",
+      "canonicalName": "Apron / Disposable Gown / Tourniquet",
+      "keywords": ["disposable apron", "surgical apron", "tourniquet", "torniquet", "ot gown", "surgeon gown", "apron"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-008",
+      "listType": "LIST_III",
+      "canonicalName": "Ortho Bundle / Gynaec Bundle",
+      "keywords": ["ortho bundle", "orthobundle", "gynaec bundle", "gynec bundle"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-009",
+      "listType": "LIST_III",
+      "canonicalName": "X-Ray Film / DVD / CD Charges",
+      "keywords": ["x-ray film", "xray film", "dvd charges", "cd charges", "angiogram cd", "film charges"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L3-010",
+      "listType": "LIST_III",
+      "canonicalName": "Boyles Apparatus / Arthroscopy & Endoscopy Instruments",
+      "keywords": ["boyles apparatus", "arthroscopy instrument", "endoscopy instrument"],
+      "explanation": "Subsumed into Procedure Charges under IRDAI List III.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List III"
+    },
+    {
+      "id": "IRDAI-L4-001",
+      "listType": "LIST_IV",
+      "canonicalName": "Admission / Registration Charges",
+      "keywords": ["admission charges", "registration charges", "ip registration", "admission fee", "file charges", "registration fee"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV; insurers must ensure network hospitals do not bill this separately.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-002",
+      "listType": "LIST_IV",
+      "canonicalName": "Alcohol Swabs / Scrub Solution / Sterillium / Disinfectants",
+      "keywords": ["alcohol swab", "alcohol swabs", "sterillium", "scrub solution", "hydrogen peroxide", "spirit", "disinfectant", "betadine scrub", "chlorhexidine scrub"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-003",
+      "listType": "LIST_IV",
+      "canonicalName": "Urine Container / Urine Bag",
+      "keywords": ["urine container", "urine bag", "uro bag", "urobag", "urine collection bag"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-004",
+      "listType": "LIST_IV",
+      "canonicalName": "Glucometer & Strips",
+      "keywords": ["glucometer", "glucostrip", "glucose strip", "blood sugar strip", "grbs strip", "cbgs strip"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-005",
+      "listType": "LIST_IV",
+      "canonicalName": "BiPAP / CPAP / CAPD Equipment / Infusion Pump Cost",
+      "keywords": ["bipap machine", "cpap equipment", "capd equipment", "infusion pump cost", "syringe pump rental"],
+      "explanation": "Equipment cost is subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-006",
+      "listType": "LIST_IV",
+      "canonicalName": "HIV Kit",
+      "keywords": ["hiv kit", "ppe hiv kit"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-007",
+      "listType": "LIST_IV",
+      "canonicalName": "Dietician / Nutrition Planning Charges",
+      "keywords": ["dietician charges", "dietitian charges", "nutrition planning", "diet counselling"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-008",
+      "listType": "LIST_IV",
+      "canonicalName": "Blood Reservation / Ante-Natal Booking Charges",
+      "keywords": ["blood reservation", "ante natal booking", "antenatal booking"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L4-009",
+      "listType": "LIST_IV",
+      "canonicalName": "Antiseptic Mouthwash / Lozenges / Mouth Paint",
+      "keywords": ["antiseptic mouthwash", "mouthwash", "mouth paint", "lozenges"],
+      "explanation": "Subsumed into Costs of Treatment under IRDAI List IV.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List IV"
+    },
+    {
+      "id": "IRDAI-L1-001",
+      "listType": "LIST_I",
+      "canonicalName": "Baby Food / Utilities",
+      "keywords": ["baby food", "baby utilities", "baby diaper", "infant formula"],
+      "explanation": "Optional / non-medical item under IRDAI List I. Not payable under base indemnity policy unless a Consumables Add-on rider is active.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    },
+    {
+      "id": "IRDAI-L1-002",
+      "listType": "LIST_I",
+      "canonicalName": "Diaper (Any Type)",
+      "keywords": ["adult diaper", "diaper", "sanitary pad", "sanitary napkin"],
+      "explanation": "Non-payable under base policy per IRDAI List I unless covered by a Consumables/Non-Medical add-on.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    },
+    {
+      "id": "IRDAI-L1-003",
+      "listType": "LIST_I",
+      "canonicalName": "Carry Bags / Mineral Water / Laundry / Telephone / Internet",
+      "keywords": ["carry bag", "mineral water", "bottled water", "laundry charges", "telephone charges", "email charges", "internet charges", "tv charges", "television charges"],
+      "explanation": "Personal comfort / administrative item under IRDAI List I; excluded unless optional cover applies.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    },
+    {
+      "id": "IRDAI-L1-004",
+      "listType": "LIST_I",
+      "canonicalName": "Attendant Food / Extra Diet",
+      "keywords": ["attendant charges", "attendant food", "visitor food", "extra diet", "bystander food", "guest diet"],
+      "explanation": "Excluded under IRDAI List I (only patient diet forming part of hospital bed charges is covered).",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    },
+    {
+      "id": "IRDAI-L1-005",
+      "listType": "LIST_I",
+      "canonicalName": "Medical Certificate / Records / Photocopy / Courier",
+      "keywords": ["birth certificate", "medical certificate", "certificate charges", "photocopy charges", "photocopies", "medical records charges", "courier charges"],
+      "explanation": "Excluded administrative item under IRDAI List I.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    },
+    {
+      "id": "IRDAI-L1-006",
+      "listType": "LIST_I",
+      "canonicalName": "External Aids (Thermometer / Collar / Brace / Splint / Walker)",
+      "keywords": ["thermometer", "cervical collar", "knee brace", "arm sling", "armsling", "walking aid", "spirometer", "spacer", "cold pack", "hot pack", "steam inhaler", "diabetic footwear", "splint"],
+      "explanation": "Non-payable durable aid under IRDAI List I unless policy includes a consumables/external-aid rider.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    },
+    {
+      "id": "IRDAI-L1-007",
+      "listType": "LIST_I",
+      "canonicalName": "Service Charges (where nursing charged) / Surcharges",
+      "keywords": ["service charges", "surcharge", "convenience fee", "beauty service", "cotton buds", "buds"],
+      "explanation": "Excluded under IRDAI List I.",
+      "citation": "IRDAI/HLT/REG/CIR/176/09/2019, List I"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  /* 60% Cool Steel Grey (PRD Section 4) */
+  --bg-canvas: #E6EBF0;
+  --bg-card: #F6F8FA;
+  --bg-paper: #FFFFFF;
+  --border-hairline: #C9D3DE;
+
+  /* 30% Deep Slate Ink (provisional — Section 4 truncated at "30") */
+  --ink-primary: #0F1E2E;
+  --ink-secondary: #334659;
+  --ink-muted: #5B6F82;
+
+  /* 10% Statutory Signal Accents (provisional) */
+  --accent-primary: #0E6BA8;
+  --accent-primary-hover: #0B5789;
+  --accent-primary-soft: #EBF5FC;
+
+  --accent-dispute: #991B1B;
+  --accent-dispute-bg: #FEF2F2;
+  --accent-dispute-border: #FECACA;
+
+  --accent-review: #92400E;
+  --accent-review-bg: #FFFBEB;
+  --accent-review-border: #FDE68A;
+
+  --accent-safe: #166534;
+  --accent-safe-bg: #F0FDF4;
+  --accent-safe-border: #BBF7D0;
+
+  --accent-neutral-bg: #EEF2F6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
