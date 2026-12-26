@@ -252,8 +252,8 @@ export function BillProofViewer({
       <div className="p-2.5">
         {hasBBoxes ? (
           <div className="relative aspect-[1/1.22] w-full border border-[#C9D3DE] bg-white text-[#11161D]">
-            {/* Reconstructed Hospital Invoice Header (Top 17%) */}
-            <div className="flex h-[17%] flex-col justify-between border-b border-[#C9D3DE] bg-[#F6F8FA] px-3 py-2">
+            {/* Reconstructed Hospital Invoice Header + Column Guide (Top 17%) */}
+            <div className="flex h-[17%] flex-col justify-between border-b border-[#C9D3DE] bg-[#F6F8FA] px-3 pt-2 pb-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="truncate text-[11px] font-bold uppercase tracking-tight text-[#11161D]">
@@ -269,7 +269,7 @@ export function BillProofViewer({
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-[#DCE3EB] pt-1 font-mono text-[9px] text-[#334659]">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-[#DCE3EB] pt-1 font-mono text-[8.5px] text-[#334659]">
                 <span className="truncate">
                   {patientName ? `PT: ${patientName}` : "PATIENT RECORD"}
                   {policyNumber ? ` · ${policyNumber}` : ""}
@@ -280,12 +280,11 @@ export function BillProofViewer({
                     : tpaName || "CASHLESS / TPA"}
                 </span>
               </div>
-            </div>
 
-            {/* Subtle Column Header Guide (just above line items) */}
-            <div className="flex items-center justify-between border-b border-[#EEF2F6] px-[6%] py-1 font-mono text-[8.5px] font-semibold uppercase tracking-[0.06em] text-[#5B6F82]">
-              <span>Line Item Description</span>
-              <span>Billed / Disputed</span>
+              <div className="flex items-center justify-between font-mono text-[8px] font-semibold uppercase tracking-[0.06em] text-[#5B6F82]">
+                <span>Line Item Description</span>
+                <span>Billed / Disputed</span>
+              </div>
             </div>
 
             {/* Clickable Normalized Bounding Boxes Overlay */}
@@ -296,6 +295,14 @@ export function BillProofViewer({
               const showDisputable =
                 item.disputablePaise > 0 &&
                 item.userDecision !== "kept_excluded";
+              // Expand narrow description-column OCR boxes (e.g. Vision 2.1) to a full readable row
+              const isNarrowColumnBox = bbox.width < 55;
+              const boxLeft = isNarrowColumnBox ? 5 : bbox.x;
+              const boxWidth = isNarrowColumnBox ? 90 : bbox.width;
+              const boxTop = Math.max(18, bbox.y);
+              const boxHeight = isNarrowColumnBox
+                ? Math.max(bbox.height, 3.0)
+                : bbox.height;
 
               return (
                 <button
@@ -307,13 +314,13 @@ export function BillProofViewer({
                   }}
                   onClick={() => handleBoxClick(item.id)}
                   style={{
-                    left: `${bbox.x}%`,
-                    top: `${bbox.y}%`,
-                    width: `${bbox.width}%`,
-                    height: `${bbox.height}%`,
+                    left: `${boxLeft}%`,
+                    top: `${boxTop}%`,
+                    width: `${boxWidth}%`,
+                    height: `${boxHeight}%`,
                   }}
                   aria-label={`${item.description} — ${formatINR(item.billedAmountPaise)}`}
-                  className={`swiss-focus group absolute flex cursor-pointer items-center justify-between gap-2 px-2 text-left transition-colors ${visual.frameClass}`}
+                  className={`swiss-focus group absolute flex cursor-pointer items-center justify-between gap-2 overflow-hidden px-2 text-left transition-colors ${visual.frameClass}`}
                 >
                   <div className="flex min-w-0 items-center gap-1.5">
                     {visual.tagLabel && (
