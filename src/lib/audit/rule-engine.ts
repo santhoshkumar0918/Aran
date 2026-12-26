@@ -1,5 +1,6 @@
 import irdaiPack from "@/data/rules/irdai-consumables.json";
 import nppaPack from "@/data/rules/nppa-ceilings.json";
+import rbiDarkPatternsPack from "@/data/rbi-dark-patterns.json";
 import {
   addGstPaise,
   computeRatePaise,
@@ -15,6 +16,8 @@ import type {
   AuditSummaryMetrics,
   AuditedLineItem,
   ExtractedBill,
+  ExtractedLineItem,
+  InjectionFenceReport,
   IrdaiListType,
   LineVerdict,
 } from "@/lib/types";
@@ -46,8 +49,65 @@ export interface NppaRuleItem {
   legalBasis: string;
 }
 
+export type RulePackId = "irdai" | "rbi_preview";
+
+export interface RbiDarkPatternRuleItem {
+  id: string;
+  patternType: string;
+  canonicalName: string;
+  keywords: string[];
+  explanation: string;
+  citation: string;
+}
+
+export interface RbiRuleMatch {
+  ruleId: string;
+  ruleSource: "RBI";
+  patternType: string;
+  canonicalName: string;
+  matchedKeyword: string;
+  citation: string;
+  explanation: string;
+  recoverablePaise: number;
+}
+
+export interface RbiAuditedLineItem extends ExtractedLineItem {
+  normalizedDescription: string;
+  verdict: LineVerdict;
+  disputablePaise: number;
+  ruleMatches: RbiRuleMatch[];
+  arithmeticIssues: ArithmeticIssue[];
+}
+
+export interface RbiPreviewAuditReport {
+  pack: "rbi_preview";
+  effectiveDate: string;
+  firstResortWarning: string;
+  bill: Omit<ExtractedBill, "lineItems">;
+  summary: AuditSummaryMetrics;
+  items: RbiAuditedLineItem[];
+  injectionFence: InjectionFenceReport;
+  engineVersion: string;
+  rulePackVersions: {
+    irdai: string;
+    nppa: string;
+    rbiPreview: string;
+  };
+  auditedAtIso: string;
+}
+
+export type RulePackAuditResult = AuditReport | RbiPreviewAuditReport;
+
 export const IRDAI_RULES: readonly IrdaiRuleItem[] = irdaiPack.items as IrdaiRuleItem[];
 export const NPPA_RULES: readonly NppaRuleItem[] = nppaPack.items as NppaRuleItem[];
+export const RBI_DARK_PATTERN_RULES: readonly RbiDarkPatternRuleItem[] =
+  rbiDarkPatternsPack.items as RbiDarkPatternRuleItem[];
+export const RBI_PACK_META = {
+  version: rbiDarkPatternsPack.version,
+  sourceTitle: rbiDarkPatternsPack.sourceTitle,
+  effectiveDate: rbiDarkPatternsPack.effectiveDate,
+  firstResortWarning: rbiDarkPatternsPack.firstResortWarning,
+} as const;
 
 /**
  * Produces a compact summary of IRDAI Annexure I (Lists I–IV) for Sarvam Prism
@@ -279,12 +339,40 @@ function deriveVerdict(
   };
 }
 
-/**
- * Pure deterministic audit pipeline (Stage 2).
- * Runs exact integer-paise arithmetic, IRDAI Lists I–IV & NPPA ceiling checks,
- * and the untrusted-document prompt-injection fence.
- */
-export function runDeterministicAudit(bill: ExtractedBill): AuditReport {
+function matchRbiDarkPatternRule(
+  normalizedText: string,
+  billedAmountPaise: number,
+  disallowedAmountPaise: number,
+): RbiRuleMatch | null {
+  let bestRule: RbiDarkPatternRuleItem | null = null;
+  let bestKeyword = "";
+
+  for (const rule of RBI_DARK_PATTERN_RULES) {
+    for (const kw of rule.keywords) {
+      if (matchesKeyword(normalizedText, kw) && kw.length > bestKeyword.length) {
+        bestRule = rule;
+        bestKeyword = kw;
+      }
+    }
+  }
+
+  if (!bestRule) return null;
+
+  const recoverablePaise = Math.max(billedAmountPaise, disallowedAmountPaise);
+
+  return {
+    ruleId: bestRule.id,
+    ruleSource: "RBI",
+    patternType: bestRule.patternType,
+    canonicalName: bestRule.canonicalName,
+    matchedKeyword: bestKeyword,
+    citation: bestRule.citation,
+    explanation: bestRule.explanation,
+    recoverablePaise,
+  };
+}
+
+function scanBillInjectionFence(bill: ExtractedBill): InjectionFenceReport {
   const untrustedFields: Array<{ fieldPath: string; text: string }> = [
     { fieldPath: "hospitalName", text: bill.hospitalName },
     ...(bill.rawDocumentText
@@ -296,38 +384,172 @@ export function runDeterministicAudit(bill: ExtractedBill): AuditReport {
     })),
   ];
 
-  const injectionFence = scanUntrustedDocumentText(untrustedFields);
+  return scanUntrustedDocumentText(untrustedFields);
+}
+
+function checkItemArithmeticAndConfidence(
+  item: ExtractedLineItem,
+): ArithmeticIssue[] {
+  const arithmeticIssues: ArithmeticIssue[] = [];
+
+  if (item.unitPricePaise !== null && item.unitPricePaise > 0) {
+    const expectedPaise = multiplyQtyByUnitPaise(
+      item.quantity,
+      item.unitPricePaise,
+    );
+    const deltaPaise = item.billedAmountPaise - expectedPaise;
+    if (Math.abs(deltaPaise) > 1) {
+      arithmeticIssues.push({
+        code: "QTY_PRICE_MISMATCH",
+        message: `${item.quantity} × ${formatINR(item.unitPricePaise, true)} = ${formatINR(expectedPaise, true)}, but billed ${formatINR(item.billedAmountPaise, true)} (delta ${deltaPaise > 0 ? "+" : ""}${formatINR(deltaPaise, true)}).`,
+        expectedPaise,
+        actualPaise: item.billedAmountPaise,
+        deltaPaise,
+      });
+    }
+  }
+
+  if (item.confidence < LOW_CONFIDENCE_THRESHOLD) {
+    arithmeticIssues.push({
+      code: "LOW_OCR_CONFIDENCE",
+      message: `Document AI extraction confidence is ${(item.confidence * 100).toFixed(0)}% (below 80% threshold). Verify against original scan.`,
+    });
+  }
+
+  return arithmeticIssues;
+}
+
+/**
+ * Deterministic preview audit against the Jan 1, 2027 RBI Dark-Pattern & Card
+ * Fee Transparency rule pack in integer paise.
+ */
+export function runRbiPreviewAudit(bill: ExtractedBill): RbiPreviewAuditReport {
+  const injectionFence = scanBillInjectionFence(bill);
+
+  const auditedItems: RbiAuditedLineItem[] = bill.lineItems.map((item) => {
+    const normalizedDescription = normalizeItemText(item.description);
+    const arithmeticIssues = checkItemArithmeticAndConfidence(item);
+    const rbiMatch = matchRbiDarkPatternRule(
+      normalizedDescription,
+      item.billedAmountPaise,
+      item.disallowedAmountPaise,
+    );
+
+    const ruleMatches: RbiRuleMatch[] = rbiMatch ? [rbiMatch] : [];
+    const verdict: LineVerdict = rbiMatch
+      ? "DISPUTABLE_SUBSUMED"
+      : "STANDARD_PAYABLE";
+    const disputablePaise = rbiMatch ? rbiMatch.recoverablePaise : 0;
+
+    return {
+      ...item,
+      normalizedDescription,
+      verdict,
+      disputablePaise,
+      ruleMatches,
+      arithmeticIssues,
+    };
+  });
+
+  const computedTotalPaise = sumPaise(
+    auditedItems.map((i) => i.billedAmountPaise),
+  );
+  const totalReconciliationDeltaPaise =
+    bill.statedTotalPaise !== null
+      ? bill.statedTotalPaise - computedTotalPaise
+      : null;
+  const totalDisallowedPaise = sumPaise(
+    auditedItems.map((i) => i.disallowedAmountPaise),
+  );
+  const flaggedItems = auditedItems.filter((i) => i.disputablePaise > 0);
+  const standardItems = auditedItems.filter((i) => i.disputablePaise === 0);
+  const totalDisputablePaise = sumPaise(
+    flaggedItems.map((i) => i.disputablePaise),
+  );
+
+  const summary: AuditSummaryMetrics = {
+    totalLineItems: auditedItems.length,
+    computedTotalPaise,
+    statedTotalPaise: bill.statedTotalPaise,
+    totalReconciliationDeltaPaise,
+    totalDisallowedPaise,
+    totalDisputablePaise,
+    irdaiSubsumedCount: flaggedItems.length,
+    irdaiSubsumedPaise: totalDisputablePaise,
+    irdaiListICount: 0,
+    irdaiListIPaise: 0,
+    nppaViolationCount: 0,
+    nppaExcessPaise: 0,
+    queuedForPrismCount: 0,
+    queuedForPrismPaise: 0,
+    standardCount: standardItems.length,
+    standardPaise: sumPaise(standardItems.map((i) => i.billedAmountPaise)),
+    lowConfidenceCount: auditedItems.filter((i) =>
+      i.arithmeticIssues.some((iss) => iss.code === "LOW_OCR_CONFIDENCE"),
+    ).length,
+    qtyPriceMismatchCount: auditedItems.filter((i) =>
+      i.arithmeticIssues.some((iss) => iss.code === "QTY_PRICE_MISMATCH"),
+    ).length,
+    recoveryPlatformFeeAvoidedPaise: computeRatePaise(
+      totalDisputablePaise,
+      RECOVERY_PLATFORM_FEE_BPS,
+    ),
+  };
+
+  const { lineItems: _discarded, ...billMeta } = bill;
+  void _discarded;
+
+  return {
+    pack: "rbi_preview",
+    effectiveDate: RBI_PACK_META.effectiveDate,
+    firstResortWarning: RBI_PACK_META.firstResortWarning,
+    bill: billMeta,
+    summary,
+    items: auditedItems,
+    injectionFence,
+    engineVersion: AUDIT_ENGINE_VERSION,
+    rulePackVersions: {
+      irdai: irdaiPack.version,
+      nppa: nppaPack.version,
+      rbiPreview: RBI_PACK_META.version,
+    },
+    auditedAtIso: new Date().toISOString(),
+  };
+}
+
+/**
+ * Pure deterministic audit pipeline (Stage 2).
+ * Runs exact integer-paise arithmetic, IRDAI Lists I–IV & NPPA ceiling checks
+ * (or the Jan 1, 2027 RBI Dark-Pattern preview pack when `pack === "rbi_preview"`),
+ * and the untrusted-document prompt-injection fence.
+ */
+export function runDeterministicAudit(bill: ExtractedBill): AuditReport;
+export function runDeterministicAudit(
+  bill: ExtractedBill,
+  options: { pack?: "irdai" },
+): AuditReport;
+export function runDeterministicAudit(
+  bill: ExtractedBill,
+  options: { pack: "rbi_preview" },
+): RbiPreviewAuditReport;
+export function runDeterministicAudit(
+  bill: ExtractedBill,
+  options?: { pack?: RulePackId },
+): RulePackAuditResult;
+export function runDeterministicAudit(
+  bill: ExtractedBill,
+  options?: { pack?: RulePackId },
+): RulePackAuditResult {
+  if (options?.pack === "rbi_preview") {
+    return runRbiPreviewAudit(bill);
+  }
+
+  const injectionFence = scanBillInjectionFence(bill);
 
   const auditedItems: AuditedLineItem[] = bill.lineItems.map((item) => {
     const normalizedDescription = normalizeItemText(item.description);
     const ruleMatches: AuditRuleMatch[] = [];
-    const arithmeticIssues: ArithmeticIssue[] = [];
-
-    // 1. Verify qty * unitPrice == billedAmount in integer paise (tolerance: ₹0.01 = 1 paisa)
-    if (item.unitPricePaise !== null && item.unitPricePaise > 0) {
-      const expectedPaise = multiplyQtyByUnitPaise(
-        item.quantity,
-        item.unitPricePaise,
-      );
-      const deltaPaise = item.billedAmountPaise - expectedPaise;
-      if (Math.abs(deltaPaise) > 1) {
-        arithmeticIssues.push({
-          code: "QTY_PRICE_MISMATCH",
-          message: `${item.quantity} × ${formatINR(item.unitPricePaise, true)} = ${formatINR(expectedPaise, true)}, but billed ${formatINR(item.billedAmountPaise, true)} (delta ${deltaPaise > 0 ? "+" : ""}${formatINR(deltaPaise, true)}).`,
-          expectedPaise,
-          actualPaise: item.billedAmountPaise,
-          deltaPaise,
-        });
-      }
-    }
-
-    // 2. Flag low OCR extraction confidence for human inspection
-    if (item.confidence < LOW_CONFIDENCE_THRESHOLD) {
-      arithmeticIssues.push({
-        code: "LOW_OCR_CONFIDENCE",
-        message: `Document AI extraction confidence is ${(item.confidence * 100).toFixed(0)}% (below 80% threshold). Verify against original scan.`,
-      });
-    }
+    const arithmeticIssues = checkItemArithmeticAndConfidence(item);
 
     // 3. Deterministic NPPA statutory ceiling check
     const nppaMatch = matchNppaRule(
