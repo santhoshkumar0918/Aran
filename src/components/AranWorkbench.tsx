@@ -9,6 +9,7 @@ import {
   type PacketType,
   type WorkbenchLineItem,
 } from "@/components/AuditWorkspace";
+import type { RawPreviewData } from "@/components/BillProofViewer";
 import { HeaderBar } from "@/components/HeaderBar";
 import { IntakeStrip, type ScenarioOption } from "@/components/IntakeStrip";
 import { KpiAndEconomicsBar } from "@/components/KpiAndEconomicsBar";
@@ -17,13 +18,23 @@ import {
   type DemoScenario,
   type DemoScenarioItem,
 } from "@/data/demo-scenarios";
+import {
+  runDeterministicAudit,
+  type RbiPreviewAuditReport,
+  type RulePackId,
+} from "@/lib/audit/rule-engine";
 import type { DocAiPricingMode } from "@/lib/economics";
 import { formatINR, sumPaise } from "@/lib/money";
 import type { EnrichedAuditedLineItem } from "@/lib/sarvam-prism";
-import type { ExtractedLineItem, SupportedLanguage } from "@/lib/types";
+import type {
+  ExtractedBill,
+  ExtractedLineItem,
+  SupportedLanguage,
+} from "@/lib/types";
 
 export interface AranWorkbenchProps {
   sarvamConfigured: boolean;
+  defaultFiledDateIso: string;
 }
 
 interface BillMetadataState {
@@ -49,6 +60,133 @@ interface TelemetryState {
   dictateMinutes: number;
   securitySafe: boolean;
   securityFlagCount: number;
+}
+
+const RBI_PREVIEW_SAMPLE_BILL: ExtractedBill = {
+  hospitalName: "Apex Digital Bank · Credit Card & Loan Statement",
+  patientName: "A. Krishnan",
+  policyNumber: "CARD-VISA-4821",
+  tpaName: "RBI RB-IOS 2021 · ORBIO Preview",
+  claimNumber: "NODAL-2026-CC-9014",
+  billNumber: "STMT/2026/12/4821",
+  admissionDate: "2026-12-01",
+  dischargeDate: "2026-12-24",
+  statedTotalPaise: 1218900,
+  statedDisallowedPaise: 0,
+  statedApprovedPaise: null,
+  language: "en-IN",
+  extractionMode: "sample",
+  pageCount: 1,
+  lineItems: [
+    {
+      id: "rbi-01",
+      description: "Hidden Platform Convenience Fee (Drip Pricing Checkout)",
+      category: "Dark Pattern",
+      quantity: 1,
+      unitPricePaise: 149000,
+      billedAmountPaise: 149000,
+      disallowedAmountPaise: 0,
+      confidence: 0.98,
+    },
+    {
+      id: "rbi-02",
+      description: "Card Protection Plan (CPP Membership Pre-Checked Add-on)",
+      category: "Dark Pattern",
+      quantity: 1,
+      unitPricePaise: 299900,
+      billedAmountPaise: 299900,
+      disallowedAmountPaise: 0,
+      confidence: 0.97,
+    },
+    {
+      id: "rbi-03",
+      description: "No-Cost EMI Processing Fee (Merchant Settlement Surcharge)",
+      category: "Dark Pattern",
+      quantity: 1,
+      unitPricePaise: 120000,
+      billedAmountPaise: 120000,
+      disallowedAmountPaise: 0,
+      confidence: 0.96,
+    },
+    {
+      id: "rbi-04",
+      description: "Credit Card Annual Fee (Hidden Spend Threshold Condition)",
+      category: "Dark Pattern",
+      quantity: 1,
+      unitPricePaise: 150000,
+      billedAmountPaise: 150000,
+      disallowedAmountPaise: 0,
+      confidence: 0.95,
+    },
+    {
+      id: "rbi-05",
+      description: "Verified Merchant POS Purchase (Standard Settlement)",
+      category: "Standard",
+      quantity: 1,
+      unitPricePaise: 500000,
+      billedAmountPaise: 500000,
+      disallowedAmountPaise: 0,
+      confidence: 0.99,
+    },
+  ],
+};
+
+const RBI_PREVIEW_BBOX_MAP: Record<
+  string,
+  { pageNum: number; x: number; y: number; width: number; height: number }
+> = {
+  "rbi-01": { pageNum: 1, x: 6, y: 24, width: 86, height: 5 },
+  "rbi-02": { pageNum: 1, x: 6, y: 31, width: 86, height: 5 },
+  "rbi-03": { pageNum: 1, x: 6, y: 38, width: 86, height: 5 },
+  "rbi-04": { pageNum: 1, x: 6, y: 45, width: 86, height: 5 },
+  "rbi-05": { pageNum: 1, x: 6, y: 52, width: 86, height: 5 },
+};
+
+function buildRbiPreviewState(): {
+  report: RbiPreviewAuditReport;
+  items: WorkbenchLineItem[];
+  summaries: Record<BriefLang, string>;
+} {
+  const report = runDeterministicAudit(RBI_PREVIEW_SAMPLE_BILL, {
+    pack: "rbi_preview",
+  });
+
+  const items: WorkbenchLineItem[] = report.items.map((item) => {
+    const primary = item.ruleMatches[0];
+    const isFlagged = Boolean(primary && item.disputablePaise > 0);
+    return {
+      id: item.id,
+      description: item.description,
+      category: item.category,
+      quantity: item.quantity,
+      billedAmountPaise: item.billedAmountPaise,
+      disallowedAmountPaise: item.disallowedAmountPaise,
+      disputablePaise: item.disputablePaise,
+      band: isFlagged ? "auto_flag" : "excluded",
+      userDecision: null,
+      prismConfidence: null,
+      matchedRule: primary ? `${primary.ruleId} (${primary.patternType})` : "Standard Settlement",
+      citation:
+        primary?.citation ??
+        "Valid merchant transaction — no RBI dark-pattern rule triggered",
+      explanation:
+        primary?.explanation ??
+        "Legitimate POS settlement excluded from dispute.",
+      pageNum: 1,
+      bbox: RBI_PREVIEW_BBOX_MAP[item.id],
+    };
+  });
+
+  const totalStr = formatINR(report.summary.computedTotalPaise);
+  const flaggedStr = formatINR(report.summary.totalDisputablePaise);
+
+  const summaries: Record<BriefLang, string> = {
+    en: `In this Jan 1, 2027 RBI Dark-Pattern statement preview of ${totalStr}, ${flaggedStr} is flagged across drip pricing, pre-checked card protection add-ons, bait-and-switch no-cost EMI fees, and hidden annual fee conditions. Remember the mandatory 30-day first-resort rule: submit a written complaint to your bank's Nodal Officer first, as 31.88% of ORBIO complaints fail for skipping that window. After 30 days without resolution, escalate at ₹0 cost to the RBI Integrated Ombudsman.`,
+    ta: `₹12,189.00 கடன் அட்டை அறிக்கை முன்னோட்டத்தில், ${flaggedStr} RBI ஜனவரி 1, 2027 டார்க்-பேட்டர்ன் விதிகளின் கீழ் (மறைமுக கட்டணம், முன்-தேர்வு செய்யப்பட்ட CPP, No-Cost EMI கட்டணம்) திரும்பப் பெறத் தகுதியானதாக கண்டறியப்பட்டுள்ளது. முதலில் உங்கள் வங்கியின் Nodal Officer-க்கு எழுத்துப்பூர்வ புகார் அளித்து 30 நாட்கள் காத்திருக்க வேண்டும். 30 நாட்களுக்குப் பிறகு தீர்வு கிடைக்காவிட்டால் ₹0 கட்டணத்தில் RBI ORBIO-இல் மேல்முறையீடு செய்யலாம்.`,
+    hi: `${totalStr} के इस जनवरी 2027 RBI डार्क-पैटर्न प्रीव्यू विवरण में ${flaggedStr} ड्रिप प्राइसिंग, प्री-चेक्ड कार्ड प्रोटेक्शन प्लान, नो-कॉस्ट EMI प्रोसेसिंग शुल्क और छिपी वार्षिक शुल्क शर्तों के अंतर्गत वापस पाने योग्य पाया गया है। अनिवार्य 30-दिवसीय नियम के अनुसार पहले बैंक के नोडल अधिकारी को लिखित शिकायत दें, क्योंकि 31.88% ORBIO शिकायतें इसी चरण को छोड़ने के कारण खारिज होती हैं। 30 दिन बाद आप ₹0 खर्च में RBI ORBIO पोर्टल पर शिकायत कर सकते हैं।`,
+  };
+
+  return { report, items, summaries };
 }
 
 function deriveBandFromScenarioItem(item: DemoScenarioItem): AuditBand {
@@ -87,6 +225,7 @@ function mapScenarioItemToWorkbench(
       citation: `${item.citation} + Consumables Add-on`,
       explanation: `${item.explanation} Consumables Add-on rider is enabled, making this disallowed charge disputable.`,
       pageNum: item.bbox.pageNum,
+      bbox: item.bbox,
     };
   }
 
@@ -105,10 +244,27 @@ function mapScenarioItemToWorkbench(
     citation: item.citation,
     explanation: item.explanation,
     pageNum: item.bbox.pageNum,
+    bbox: item.bbox,
   };
 }
 
-function mapApiItemToWorkbench(item: EnrichedAuditedLineItem): WorkbenchLineItem {
+type ApiLineItemLike = Omit<EnrichedAuditedLineItem, "prismConfidence"> & {
+  prismConfidence: number | null;
+};
+
+function mapApiItemToWorkbench(item: ApiLineItemLike): WorkbenchLineItem {
+  let bbox = item.bbox;
+  if (!bbox && item.source?.bboxNorm) {
+    const [x1, y1, x2, y2] = item.source.bboxNorm;
+    bbox = {
+      pageNum: item.source.pageNum,
+      x: Number((x1 * 100).toFixed(2)),
+      y: Number((y1 * 100).toFixed(2)),
+      width: Number(((x2 - x1) * 100).toFixed(2)),
+      height: Number(((y2 - y1) * 100).toFixed(2)),
+    };
+  }
+
   return {
     id: item.id,
     description: item.description,
@@ -123,7 +279,8 @@ function mapApiItemToWorkbench(item: EnrichedAuditedLineItem): WorkbenchLineItem
     matchedRule: item.matchedRule,
     citation: item.citation,
     explanation: item.explanation,
-    pageNum: item.source?.pageNum ?? item.bbox?.pageNum,
+    pageNum: item.source?.pageNum ?? bbox?.pageNum,
+    bbox,
   };
 }
 
@@ -161,16 +318,23 @@ const SCENARIO_OPTIONS: ReadonlyArray<ScenarioOption> = DEMO_SCENARIOS.map(
   }),
 );
 
-export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
+export function AranWorkbench({
+  sarvamConfigured,
+  defaultFiledDateIso,
+}: AranWorkbenchProps) {
   const initialScenario = DEMO_SCENARIOS[0] as DemoScenario;
 
+  const [activePack, setActivePack] = useState<RulePackId>("irdai");
   const [activeScenarioId, setActiveScenarioId] = useState<string | null>(
     initialScenario.id,
   );
+  const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [filedDateIso, setFiledDateIso] = useState<string>(defaultFiledDateIso);
   const [consumablesAddon, setConsumablesAddon] = useState<boolean>(
     initialScenario.consumablesAddon,
   );
   const [uploadedFilename, setUploadedFilename] = useState<string | null>(null);
+  const [rawPreview, setRawPreview] = useState<RawPreviewData | null>(null);
 
   const [billMeta, setBillMeta] = useState<BillMetadataState>({
     hospitalName: initialScenario.hospitalName,
@@ -192,7 +356,7 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
     ),
   );
 
-  // Preserve raw extracted items for live /api/audit re-runs (e.g. Consumables Add-on toggle)
+  // Preserve raw extracted items for live /api/audit re-runs
   const [liveRawItems, setLiveRawItems] = useState<ExtractedLineItem[] | null>(
     null,
   );
@@ -213,10 +377,16 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
   const [isAuditing, setIsAuditing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
+  const [prismWarning, setPrismWarning] = useState<string | null>(null);
 
-  // Voice Context (Dictate)
+  // Voice Context (Dictate: raw muted + cleaned editable)
   const [isDictating, setIsDictating] = useState(false);
-  const [voiceContextText, setVoiceContextText] = useState<string | null>(null);
+  const [voiceRawTranscript, setVoiceRawTranscript] = useState<string | null>(
+    null,
+  );
+  const [voiceCleanedTranscript, setVoiceCleanedTranscript] = useState<
+    string | null
+  >(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
   // Audio Brief (Bulbul)
@@ -242,9 +412,14 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
   const [draftError, setDraftError] = useState<string | null>(null);
 
   const activeScenario = useMemo(
-    () => DEMO_SCENARIOS.find((s) => s.id === activeScenarioId) ?? null,
-    [activeScenarioId],
+    () =>
+      activePack === "irdai"
+        ? (DEMO_SCENARIOS.find((s) => s.id === activeScenarioId) ?? null)
+        : null,
+    [activePack, activeScenarioId],
   );
+
+  const rbiPreviewBundle = useMemo(() => buildRbiPreviewState(), []);
 
   // Exact integer-paise live totals reactive to 1-tap Confirm/Keep
   const computedTotals = useMemo(() => {
@@ -281,6 +456,9 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
   }, [items]);
 
   const currentSummaryText = useMemo(() => {
+    if (activePack === "rbi_preview") {
+      return rbiPreviewBundle.summaries[audioLang];
+    }
     if (liveAudioSummaries[audioLang]) {
       return liveAudioSummaries[audioLang] as string;
     }
@@ -295,6 +473,8 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
       computedTotals.needsCheckPaise,
     );
   }, [
+    activePack,
+    rbiPreviewBundle.summaries,
     liveAudioSummaries,
     audioLang,
     activeScenario,
@@ -311,6 +491,7 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
     setDraftSourceNote({});
     setDraftError(null);
     setAuditError(null);
+    setPrismWarning(null);
   }
 
   function loadScenario(scenarioId: string, addonOverride?: boolean) {
@@ -321,8 +502,11 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
       addonOverride !== undefined ? addonOverride : scenario.consumablesAddon;
 
     resetTransientOutputs();
+    setActivePack("irdai");
     setActiveScenarioId(scenario.id);
+    setActiveItemId(null);
     setUploadedFilename(null);
+    setRawPreview(null);
     setLiveRawItems(null);
     setLiveRawText(undefined);
     setConsumablesAddon(nextAddon);
@@ -357,7 +541,52 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
     });
   }
 
+  function handleChangePack(nextPack: RulePackId) {
+    if (nextPack === activePack) return;
+    resetTransientOutputs();
+    setActiveItemId(null);
+
+    if (nextPack === "rbi_preview") {
+      setActivePack("rbi_preview");
+      setRawPreview(null);
+      setBillMeta({
+        hospitalName: RBI_PREVIEW_SAMPLE_BILL.hospitalName,
+        patientName: RBI_PREVIEW_SAMPLE_BILL.patientName,
+        policyNumber: RBI_PREVIEW_SAMPLE_BILL.policyNumber,
+        tpaName: RBI_PREVIEW_SAMPLE_BILL.tpaName,
+        claimNumber: RBI_PREVIEW_SAMPLE_BILL.claimNumber,
+        billNumber: RBI_PREVIEW_SAMPLE_BILL.billNumber,
+        admissionDate: RBI_PREVIEW_SAMPLE_BILL.admissionDate,
+        dischargeDate: RBI_PREVIEW_SAMPLE_BILL.dischargeDate,
+        language: RBI_PREVIEW_SAMPLE_BILL.language,
+        pages: 1,
+        docAiMode: "parse",
+      });
+      setItems(rbiPreviewBundle.items);
+      setTelemetry({
+        prismLatencyMs: null,
+        prismInputTokens: 0,
+        draftInputTokens: 0,
+        draftOutputTokens: 0,
+        ttsChars: 0,
+        dictateMinutes: 0,
+        securitySafe: rbiPreviewBundle.report.injectionFence.clean,
+        securityFlagCount: rbiPreviewBundle.report.injectionFence.flaggedCount,
+      });
+      return;
+    }
+
+    // Switching back to IRDAI Hospital Bill pack
+    const fallbackId = DEMO_SCENARIOS[0]?.id;
+    if (activeScenarioId) {
+      loadScenario(activeScenarioId);
+    } else if (fallbackId) {
+      loadScenario(fallbackId);
+    }
+  }
+
   async function handleToggleConsumablesAddon(nextAddon: boolean) {
+    if (activePack === "rbi_preview") return;
     setConsumablesAddon(nextAddon);
     setDraftLetters({});
     setDraftSourceNote({});
@@ -400,7 +629,7 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
         throw new Error(data.error || "Failed to re-run audit with add-on.");
       }
 
-      setItems((data.items as EnrichedAuditedLineItem[]).map(mapApiItemToWorkbench));
+      setItems((data.items as ApiLineItemLike[]).map(mapApiItemToWorkbench));
       setTelemetry((prev) => ({
         ...prev,
         prismLatencyMs: data.telemetry?.prismLatencyMs ?? prev.prismLatencyMs,
@@ -422,6 +651,8 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
 
   async function handleUploadFile(file: File, language: SupportedLanguage) {
     resetTransientOutputs();
+    setActivePack("irdai");
+    setActiveItemId(null);
     setIsUploading(true);
     setIsAuditing(true);
 
@@ -447,6 +678,7 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
       const bill = data.bill;
       setActiveScenarioId(null);
       setUploadedFilename(file.name);
+      setRawPreview((data.rawPreview as RawPreviewData | undefined) ?? null);
       setLiveRawItems(bill.lineItems as ExtractedLineItem[]);
       setLiveRawText(bill.rawDocumentText);
 
@@ -464,8 +696,11 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
         docAiMode: "extract_basic",
       });
 
-      setItems(
-        (data.items as EnrichedAuditedLineItem[]).map(mapApiItemToWorkbench),
+      setItems((data.items as ApiLineItemLike[]).map(mapApiItemToWorkbench));
+      setPrismWarning(
+        typeof data.telemetry?.prismWarning === "string"
+          ? data.telemetry.prismWarning
+          : null,
       );
       setTelemetry({
         prismLatencyMs: data.telemetry?.prismLatencyMs ?? null,
@@ -517,9 +752,15 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
         );
       }
 
-      const transcript = (data.cleanedTranscript || data.rawTranscript || "").trim();
-      if (transcript) {
-        setVoiceContextText(transcript);
+      const raw = typeof data.rawTranscript === "string" ? data.rawTranscript.trim() : "";
+      const cleaned =
+        typeof data.cleanedTranscript === "string"
+          ? data.cleanedTranscript.trim()
+          : raw;
+
+      if (raw || cleaned) {
+        setVoiceRawTranscript(raw || cleaned);
+        setVoiceCleanedTranscript(cleaned || raw);
         setTelemetry((prev) => ({
           ...prev,
           dictateMinutes: Number((prev.dictateMinutes + 0.25).toFixed(2)),
@@ -576,7 +817,8 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
       setAudioMimeType(data.mimeType || "audio/wav");
       setTelemetry((prev) => ({
         ...prev,
-        ttsChars: prev.ttsChars + Number(data.charCount || currentSummaryText.length),
+        ttsChars:
+          prev.ttsChars + Number(data.charCount || currentSummaryText.length),
       }));
     } catch (err) {
       setAudioError(
@@ -696,11 +938,15 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
         sarvamConfigured={sarvamConfigured}
         consumablesAddon={consumablesAddon}
         onToggleConsumablesAddon={handleToggleConsumablesAddon}
+        activePack={activePack}
+        onChangePack={handleChangePack}
         isAuditing={isAuditing}
       />
 
       <main className="mx-auto max-w-[1380px] space-y-5 px-4 py-5 sm:px-6">
         <IntakeStrip
+          activePack={activePack}
+          onChangePack={handleChangePack}
           scenarios={SCENARIO_OPTIONS}
           activeScenarioId={activeScenarioId}
           onSelectScenario={(id) => loadScenario(id)}
@@ -709,9 +955,14 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
           uploadedFilename={uploadedFilename}
           onDictateAudio={handleDictateAudio}
           isDictating={isDictating}
-          voiceContextText={voiceContextText}
+          voiceRawTranscript={voiceRawTranscript}
+          voiceCleanedTranscript={voiceCleanedTranscript}
+          onChangeCleanedTranscript={(next) => setVoiceCleanedTranscript(next)}
           voiceError={voiceError}
-          onClearVoiceContext={() => setVoiceContextText(null)}
+          onClearVoiceContext={() => {
+            setVoiceRawTranscript(null);
+            setVoiceCleanedTranscript(null);
+          }}
           onDismissVoiceError={() => setVoiceError(null)}
         />
 
@@ -735,10 +986,31 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
         />
 
         <AuditWorkspace
+          activePack={activePack}
           items={items}
+          activeItemId={activeItemId}
+          onSelectItem={setActiveItemId}
           hospitalName={billMeta.hospitalName}
+          patientName={billMeta.patientName}
+          policyNumber={billMeta.policyNumber}
           tpaName={billMeta.tpaName}
+          claimNumber={billMeta.claimNumber}
           billNumber={billMeta.billNumber}
+          admissionDate={billMeta.admissionDate}
+          dischargeDate={billMeta.dischargeDate}
+          pageCount={billMeta.pages}
+          totalBilledPaise={computedTotals.totalBilledPaise}
+          totalDisallowedPaise={computedTotals.totalDisallowedPaise}
+          flaggedDisputablePaise={computedTotals.flaggedDisputablePaise}
+          rawPreview={rawPreview}
+          isLiveUpload={Boolean(uploadedFilename)}
+          scenarioTitle={
+            activePack === "rbi_preview"
+              ? "RBI Dark-Pattern Statement Preview"
+              : activeScenario?.title
+          }
+          filedDateIso={filedDateIso}
+          onChangeFiledDateIso={setFiledDateIso}
           isLoading={isAuditing}
           loadingLabel={
             isUploading
@@ -746,7 +1018,9 @@ export function AranWorkbench({ sarvamConfigured }: AranWorkbenchProps) {
               : "Re-running deterministic rule engine & Sarvam Prism…"
           }
           errorBanner={auditError}
+          prismWarning={prismWarning}
           onDismissError={() => setAuditError(null)}
+          onDismissPrismWarning={() => setPrismWarning(null)}
           onDecideHumanCheck={handleDecideHumanCheck}
           audioLang={audioLang}
           onChangeAudioLang={handleChangeAudioLang}

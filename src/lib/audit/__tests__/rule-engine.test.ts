@@ -1,6 +1,15 @@
 import { describe, expect, test } from "bun:test";
+import rbiDarkPatternsPack from "@/data/rbi-dark-patterns.json";
 import sampleBillRaw from "@/data/samples/sample-cardiac-bill.json";
-import { runDeterministicAudit } from "@/lib/audit/rule-engine";
+import {
+  RBI_DARK_PATTERN_RULES,
+  runDeterministicAudit,
+} from "@/lib/audit/rule-engine";
+import {
+  OMBUDSMAN_AWARD_LIMIT_INR,
+  buildEscalationTimeline,
+  isEligibleForOmbudsman,
+} from "@/lib/escalation";
 import {
   addGstPaise,
   computeRatePaise,
@@ -117,5 +126,124 @@ describe("deterministic rule engine", () => {
     const report = runDeterministicAudit(bill);
     expect(report.summary.nppaViolationCount).toBe(0);
     expect(report.summary.totalDisputablePaise).toBe(0);
+  });
+
+  test("audits Jan 1 2027 RBI dark-pattern preview rule pack with integer paise", () => {
+    expect(RBI_DARK_PATTERN_RULES.length).toBe(rbiDarkPatternsPack.items.length);
+    expect(RBI_DARK_PATTERN_RULES.length).toBe(9);
+
+    const cardStatement = ExtractedBillSchema.parse({
+      hospitalName: "Sample Bank Credit Card Statement",
+      extractionMode: "manual",
+      statedTotalPaise: 1245000, // ₹12,450
+      lineItems: [
+        {
+          id: "rbi-1",
+          description: "Hidden Convenience Fee at Checkout",
+          quantity: 1,
+          unitPricePaise: 49900,
+          billedAmountPaise: 49900, // ₹499
+          confidence: 0.99,
+        },
+        {
+          id: "rbi-2",
+          description: "Card Protection Plan (CPP Membership)",
+          quantity: 1,
+          unitPricePaise: 199900,
+          billedAmountPaise: 199900, // ₹1,999
+          confidence: 0.98,
+        },
+        {
+          id: "rbi-3",
+          description: "Zero Cost EMI Processing Fee",
+          quantity: 1,
+          unitPricePaise: 95200,
+          billedAmountPaise: 95200, // ₹952
+          confidence: 0.97,
+        },
+        {
+          id: "rbi-4",
+          description: "Retail Merchant Purchase",
+          quantity: 1,
+          unitPricePaise: 900000,
+          billedAmountPaise: 900000, // ₹9,000
+          confidence: 0.99,
+        },
+      ],
+    });
+
+    const report = runDeterministicAudit(cardStatement, { pack: "rbi_preview" });
+    expect(report.pack).toBe("rbi_preview");
+    expect(report.effectiveDate).toBe("2027-01-01");
+    expect(report.firstResortWarning).toBe(rbiDarkPatternsPack.firstResortWarning);
+    expect(report.rulePackVersions.rbiPreview).toBe(rbiDarkPatternsPack.version);
+
+    // ₹499 + ₹1,999 + ₹952 = ₹3,450 (345,000 paise)
+    expect(report.summary.totalDisputablePaise).toBe(345000);
+    expect(report.summary.irdaiSubsumedCount).toBe(3);
+    expect(report.summary.standardCount).toBe(1);
+    expect(report.summary.totalReconciliationDeltaPaise).toBe(0);
+
+    expect(report.items[0]?.ruleMatches[0]?.ruleId).toBe("RBI-DP-001");
+    expect(report.items[0]?.ruleMatches[0]?.patternType).toBe("DRIP_PRICING");
+    expect(report.items[1]?.ruleMatches[0]?.ruleId).toBe("RBI-DP-002");
+    expect(report.items[1]?.ruleMatches[0]?.patternType).toBe("BASKET_SNEAKING");
+    expect(report.items[2]?.ruleMatches[0]?.ruleId).toBe("RBI-DP-008");
+    expect(report.items[2]?.ruleMatches[0]?.patternType).toBe("BAIT_AND_SWITCH_EMI");
+    expect(report.items[3]?.verdict).toBe("STANDARD_PAYABLE");
+    expect(report.items[3]?.disputablePaise).toBe(0);
+  });
+});
+
+describe("statutory escalation timeline and Ombudsman eligibility", () => {
+  test("validates Insurance Ombudsman ₹50,00,000 pecuniary jurisdiction", () => {
+    expect(OMBUDSMAN_AWARD_LIMIT_INR).toBe(5_000_000);
+    expect(isEligibleForOmbudsman(0)).toBe(false);
+    expect(isEligibleForOmbudsman(-100)).toBe(false);
+    expect(isEligibleForOmbudsman(Number.NaN)).toBe(false);
+    expect(isEligibleForOmbudsman(25405)).toBe(true);
+    expect(isEligibleForOmbudsman(5_000_000)).toBe(true);
+    expect(isEligibleForOmbudsman(5_000_001)).toBe(false);
+  });
+
+  test("builds IRDAI Day 0 -> Day 15 -> Day 30 statutory escalation ladder", () => {
+    const timeline = buildEscalationTimeline("2026-12-26", "irdai", 25405);
+    expect(timeline.pack).toBe("irdai");
+    expect(timeline.filedDateIso).toBe("2026-12-26");
+    expect(timeline.filedDateFormatted).toBe("26 Dec 2026");
+    expect(timeline.ombudsmanEligible).toBe(true);
+    expect(timeline.firstResortWarning).toBeUndefined();
+    expect(timeline.stages).toHaveLength(3);
+    expect(timeline.stages.map((s) => s.dayOffset)).toEqual([0, 15, 30]);
+    expect(timeline.stages.map((s) => s.dateIso)).toEqual([
+      "2026-12-26",
+      "2027-01-10",
+      "2027-01-25",
+    ]);
+    expect(timeline.stages[1]?.authority).toContain("Bima Bharosa");
+    expect(timeline.stages[2]?.authority).toContain("Ombudsman");
+  });
+
+  test("builds RBI Preview Day 0 -> Day 30 ORBIO ladder with first-resort warning", () => {
+    const timeline = buildEscalationTimeline("2026-12-26", "rbi_preview", 3450);
+    expect(timeline.pack).toBe("rbi_preview");
+    expect(timeline.ombudsmanEligible).toBe(true);
+    expect(timeline.firstResortWarning).toContain("30-day");
+    expect(timeline.stages).toHaveLength(2);
+    expect(timeline.stages.map((s) => s.dayOffset)).toEqual([0, 30]);
+    expect(timeline.stages.map((s) => s.dateIso)).toEqual([
+      "2026-12-26",
+      "2027-01-25",
+    ]);
+    expect(timeline.stages[0]?.authority).toContain("Nodal Officer");
+    expect(timeline.stages[1]?.authority).toContain("ORBIO");
+
+    const overLimit = buildEscalationTimeline(
+      "2026-12-26",
+      "rbi_preview",
+      6_000_000,
+    );
+    expect(overLimit.ombudsmanEligible).toBe(false);
+    expect(overLimit.stages[1]?.summary).toContain("exceeds ₹50,00,000");
   });
 });

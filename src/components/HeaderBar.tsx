@@ -1,11 +1,14 @@
 "use client";
 
 import { ShieldCheck } from "lucide-react";
+import type { RulePackId } from "@/lib/audit/rule-engine";
 
 export interface HeaderBarProps {
   sarvamConfigured: boolean;
   consumablesAddon: boolean;
   onToggleConsumablesAddon: (next: boolean) => void;
+  activePack: RulePackId;
+  onChangePack: (pack: RulePackId) => void;
   isAuditing?: boolean;
 }
 
@@ -13,8 +16,12 @@ export function HeaderBar({
   sarvamConfigured,
   consumablesAddon,
   onToggleConsumablesAddon,
+  activePack,
+  onChangePack,
   isAuditing = false,
 }: HeaderBarProps) {
+  const isRbiPreview = activePack === "rbi_preview";
+
   return (
     <header className="sticky top-0 z-30 border-b border-[#25303D] bg-[#11161D] text-white">
       <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -39,8 +46,38 @@ export function HeaderBar({
           </span>
         </div>
 
-        {/* Right Controls: Document AI Status Pill + Consumables Add-on Switch */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        {/* Right Controls: Rule Pack Switcher + Document AI Status + Consumables Add-on */}
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {/* Compact Rule Pack Pill Switcher */}
+          <div
+            className="inline-flex border border-[#2B3746] bg-[#0B0F14] p-0.5"
+            role="group"
+            aria-label="Rule Pack Switcher"
+          >
+            <button
+              type="button"
+              onClick={() => onChangePack("irdai")}
+              className={`swiss-focus cursor-pointer px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                activePack === "irdai"
+                  ? "bg-[#FF5A36] text-white"
+                  : "text-[#CBD5E1] hover:text-white"
+              }`}
+            >
+              IRDAI Hospital Bill
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangePack("rbi_preview")}
+              className={`swiss-focus cursor-pointer px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                isRbiPreview
+                  ? "bg-[#FF5A36] text-white"
+                  : "text-[#CBD5E1] hover:text-white"
+              }`}
+            >
+              RBI Dark Pattern · Preview
+            </button>
+          </div>
+
           {/* Document AI Status Pill */}
           <div
             className="inline-flex items-center gap-2 border border-[#2B3746] bg-[#18202A] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1]"
@@ -64,8 +101,17 @@ export function HeaderBar({
             </span>
           </div>
 
-          {/* Consumables Add-on Toggle */}
-          <div className="flex items-center gap-2.5 border border-[#2B3746] bg-[#18202A] px-3 py-1">
+          {/* Consumables Add-on Toggle (active in IRDAI mode) */}
+          <div
+            className={`flex items-center gap-2.5 border border-[#2B3746] bg-[#18202A] px-3 py-1 ${
+              isRbiPreview ? "opacity-50" : ""
+            }`}
+            title={
+              isRbiPreview
+                ? "Consumables Add-on applies to IRDAI Hospital Bill mode"
+                : "Toggle IRDAI List I Consumables Add-on rider"
+            }
+          >
             <div className="flex flex-col leading-none">
               <span className="text-[11px] font-medium text-white">
                 Consumables Add-on
@@ -81,7 +127,7 @@ export function HeaderBar({
               role="switch"
               aria-checked={consumablesAddon}
               aria-label="Toggle Consumables Add-on"
-              disabled={isAuditing}
+              disabled={isAuditing || isRbiPreview}
               onClick={() => onToggleConsumablesAddon(!consumablesAddon)}
               className={`swiss-focus relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center border transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                 consumablesAddon
