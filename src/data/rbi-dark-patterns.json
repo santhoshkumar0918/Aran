@@ -1,0 +1,146 @@
+{
+  "version": "2027-01-01.preview-v1",
+  "sourceTitle": "RBI Directions on Prevention of Dark Patterns in Digital Financial Services & Credit Card Fee Transparency (Jan 1, 2027 Effective Preview)",
+  "effectiveDate": "2027-01-01",
+  "firstResortWarning": "Mandatory 30-Day Bank First-Resort Window: Under the RBI Integrated Ombudsman Scheme (RB-IOS), you must first submit a written complaint to your bank or card issuer's Nodal Officer and wait 30 days (or until rejection) before escalating to ORBIO. 31.88% of ORBIO complaints fail at intake solely for skipping this mandatory 30-day first-resort step.",
+  "items": [
+    {
+      "id": "RBI-DP-001",
+      "patternType": "DRIP_PRICING",
+      "canonicalName": "Drip Pricing (Hidden Checkout / Processing Surcharges)",
+      "keywords": [
+        "drip pricing",
+        "hidden convenience fee",
+        "undisclosed convenience fee",
+        "checkout surcharge",
+        "undisclosed processing fee",
+        "platform convenience fee",
+        "hidden platform fee"
+      ],
+      "explanation": "Mandatory charges and convenience fees omitted from the headline offer price and revealed only at final payment settlement violate RBI Jan 1, 2027 dark-pattern prohibitions.",
+      "citation": "RBI Dark Patterns Preview (eff. 01 Jan 2027), Sec. 4(a) — Drip Pricing"
+    },
+    {
+      "id": "RBI-DP-002",
+      "patternType": "BASKET_SNEAKING",
+      "canonicalName": "Basket Sneaking (Pre-Checked Card / Loan Add-Ons)",
+      "keywords": [
+        "basket sneaking",
+        "pre checked add on",
+        "pre selected add on",
+        "card protection plan",
+        "cpp membership",
+        "wallet shield",
+        "fraud shield add on",
+        "auto added protection"
+      ],
+      "explanation": "Pre-ticked optional add-ons such as card protection plans or wallet shields added without explicit, affirmative opt-in are unauthorized charges and must be refunded.",
+      "citation": "RBI Dark Patterns Preview (eff. 01 Jan 2027), Sec. 4(b) — Basket Sneaking"
+    },
+    {
+      "id": "RBI-DP-003",
+      "patternType": "SUBSCRIPTION_TRAP",
+      "canonicalName": "Subscription Trap / Forced Continuity",
+      "keywords": [
+        "subscription trap",
+        "forced continuity",
+        "auto renewal fee",
+        "trial conversion charge",
+        "unconsented renewal",
+        "recurring membership fee"
+      ],
+      "explanation": "Converting free trials into paid subscriptions or making recurring card-on-file cancellation onerous constitutes forced continuity and entitles the cardholder to reversal.",
+      "citation": "RBI Dark Patterns Preview (eff. 01 Jan 2027), Sec. 4(c) — Forced Continuity"
+    },
+    {
+      "id": "RBI-DP-004",
+      "patternType": "HIDDEN_FEE_WAIVER",
+      "canonicalName": "Hidden Credit Card Annual Fee Waiver Condition",
+      "keywords": [
+        "annual fee waiver",
+        "hidden fee waiver",
+        "credit card annual fee",
+        "card annual fee",
+        "renewal fee reversal",
+        "spend threshold fee",
+        "lifetime free card fee"
+      ],
+      "explanation": "Burying spend-threshold exclusions or levying annual/renewal fees on cards marketed as zero-fee or fee-waived without prominent upfront disclosure is prohibited.",
+      "citation": "RBI Master Direction on Credit & Debit Cards + Jan 1, 2027 Dark Patterns Preview"
+    },
+    {
+      "id": "RBI-DP-005",
+      "patternType": "UNAUTHORIZED_AUTO_DEBIT",
+      "canonicalName": "Auto-Debit Without 24-Hour Pre-Notification",
+      "keywords": [
+        "auto debit without pre notification",
+        "unnotified auto debit",
+        "e mandate breach",
+        "si debit without alert",
+        "unauthorized nach debit",
+        "auto debit without alert"
+      ],
+      "explanation": "Executing recurring e-mandate or standing instruction auto-debits without sending the mandatory 24-hour prior SMS/email pre-debit notification violates RBI e-mandate rules.",
+      "citation": "RBI Processing of e-Mandates Framework + Jan 1, 2027 Dark Patterns Preview"
+    },
+    {
+      "id": "RBI-DP-006",
+      "patternType": "UNAUTHORIZED_PENAL_CHARGE",
+      "canonicalName": "Unauthorized Penal Charges / Compounded Penal Interest",
+      "keywords": [
+        "unauthorized penal charge",
+        "penal interest",
+        "compounded penalty",
+        "overlimit penal fee",
+        "penal surcharge",
+        "undisclosed late fee"
+      ],
+      "explanation": "Levying penal interest compounded over principal or charging undisclosed/untriggered overlimit penalties breaches RBI Fair Lending Penal Charges directions.",
+      "citation": "RBI Fair Lending Practice — Penal Charges Circular (2023/2027 Enforcement)"
+    },
+    {
+      "id": "RBI-DP-007",
+      "patternType": "FORCED_INSURANCE_BUNDLING",
+      "canonicalName": "Forced Insurance Bundling on Loan or Card",
+      "keywords": [
+        "forced insurance bundling",
+        "loan credit shield",
+        "bundled credit life insurance",
+        "mandatory card insurance",
+        "emi protect insurance",
+        "credit shield premium"
+      ],
+      "explanation": "Conditioning credit card issuance or loan sanction on buying bundled credit-shield or EMI-protect policies without an unbundled opt-out option is an unfair trade practice.",
+      "citation": "RBI Dark Patterns Preview (eff. 01 Jan 2027), Sec. 4(f) — Forced Bundling"
+    },
+    {
+      "id": "RBI-DP-008",
+      "patternType": "BAIT_AND_SWITCH_EMI",
+      "canonicalName": "Bait-and-Switch Zero-Cost EMI Processing Fee",
+      "keywords": [
+        "zero cost emi processing fee",
+        "no cost emi processing fee",
+        "no cost emi processing",
+        "bait and switch emi",
+        "merchant emi surcharge",
+        "no cost emi gst fee"
+      ],
+      "explanation": "Advertising 'No-Cost / Zero-Cost EMI' while levying undisclosed EMI conversion, processing, or interest-component fees at settlement is deceptive bait-and-switch pricing.",
+      "citation": "RBI Dark Patterns Preview (eff. 01 Jan 2027), Sec. 4(d) — Bait & Switch"
+    },
+    {
+      "id": "RBI-DP-009",
+      "patternType": "INTERFACE_INTERFERENCE",
+      "canonicalName": "Confirmshaming / Obstruction in Card or Add-On Closure",
+      "keywords": [
+        "confirmshaming",
+        "card closure fee",
+        "retention surcharge",
+        "mandatory upgrade fee",
+        "false urgency fee"
+      ],
+      "explanation": "Using misleading prompts, false urgency, or obstructive closure flows to delay card/add-on cancellation past 7 working days triggers statutory ₹500/day issuer compensation.",
+      "citation": "RBI Credit Card Directions (Sec. 9 — Closure) + Jan 1, 2027 Dark Patterns Preview"
+    }
+  ]
+}
